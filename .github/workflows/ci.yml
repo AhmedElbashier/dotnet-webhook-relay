@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release -warnaserror
+      - run: dotnet test --no-build -c Release --logger "trx;LogFileName=results.trx"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t webhook-relay .
+      - name: Run container and send signed webhooks
+        run: |
+          docker run -d --name relay -p 8080:8080 \
+            -e Providers__WhatsApp__AppSecret=ci-whatsapp-secret \
+            -e Providers__HubSpot__ClientSecret=ci-hubspot-secret \
+            -e Relay__AdminApiKey=ci-admin-key \
+            -e Relay__Targets__0__Name=sink -e Relay__Targets__0__Url=http://127.0.0.1:9/unreachable \
+            webhook-relay
+          for i in $(seq 1 30); do curl -fsS localhost:8080/health/live && break; sleep 1; done
+          APP_SECRET=ci-whatsapp-secret ./scripts/send-whatsapp.sh | tee wa.json
+          grep -q '"accepted":1' wa.json
+          CLIENT_SECRET=ci-hubspot-secret ./scripts/send-hubspot.sh | tee hs.json
+          grep -q '"accepted":1' hs.json
+          curl -fsS -H 'X-Api-Key: ci-admin-key' localhost:8080/api/deliveries | tee deliveries.json
+          grep -q '"provider":"hubspot"' deliveries.json
+      - if: always()
+        run: docker logs relay
