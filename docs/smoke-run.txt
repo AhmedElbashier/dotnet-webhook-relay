@@ -1,0 +1,22 @@
+# Local run, Development profile, 2026-11-24
+$ curl -s localhost:8080/health/ready
+Healthy
+$ curl 'localhost:8080/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=dev-verify-token&hub.challenge=1158201444'
+1158201444
+$ ./scripts/send-whatsapp.sh
+{"accepted":1,"duplicates":0,"deliveries":2}
+$ ./scripts/send-hubspot.sh
+{"accepted":1,"duplicates":0,"deliveries":1}
+$ curl -X POST localhost:8080/webhooks/whatsapp -H 'X-Hub-Signature-256: sha256=00' -d '{}'   # bad signature
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"detail":"Invalid X-Hub-Signature-256"}
+$ curl -s -H 'X-Api-Key: dev-admin-key' localhost:8080/api/deliveries | jq -c '.[] | {target, eventType, status, attempts, lastStatusCode}'
+{"target":"crm-sync","eventType":"contact.creation","status":"Succeeded","attempts":1,"lastStatusCode":200}
+{"target":"crm-sync","eventType":"message.received","status":"Succeeded","attempts":1,"lastStatusCode":200}
+{"target":"inbox","eventType":"message.received","status":"Succeeded","attempts":3,"lastStatusCode":200}
+
+# dispatcher log
+Delivered afa103d0d59b4725ad36c9befc7abbad to crm-sync on attempt 1
+Retry bf494d5a0c59401192ccd56fb715add8 to inbox in 00:00:01.6896163 (attempt 1 failed: HTTP 503)
+Delivered 50686db3f2fa47cd9acba7b9412fb671 to crm-sync on attempt 1
+Retry bf494d5a0c59401192ccd56fb715add8 to inbox in 00:00:03.2069315 (attempt 2 failed: HTTP 503)
+Delivered bf494d5a0c59401192ccd56fb715add8 to inbox on attempt 3
