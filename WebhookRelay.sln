@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{7163ACF5-D3F9-4317-85CB-757FF2397BB9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebhookRelay", "src\WebhookRelay\WebhookRelay.csproj", "{94BD4D61-58F5-4159-8A9A-3C07C2FFCF33}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{C0DEB8C2-7751-4880-91C8-D44990EAE7B4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebhookRelay.Tests", "tests\WebhookRelay.Tests\WebhookRelay.Tests.csproj", "{2FCFA3E8-29F8-4E57-ACA4-DDB50FAD05E9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{94BD4D61-58F5-4159-8A9A-3C07C2FFCF33}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{94BD4D61-58F5-4159-8A9A-3C07C2FFCF33}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{94BD4D61-58F5-4159-8A9A-3C07C2FFCF33}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{94BD4D61-58F5-4159-8A9A-3C07C2FFCF33}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2FCFA3E8-29F8-4E57-ACA4-DDB50FAD05E9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2FCFA3E8-29F8-4E57-ACA4-DDB50FAD05E9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2FCFA3E8-29F8-4E57-ACA4-DDB50FAD05E9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2FCFA3E8-29F8-4E57-ACA4-DDB50FAD05E9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{94BD4D61-58F5-4159-8A9A-3C07C2FFCF33} = {7163ACF5-D3F9-4317-85CB-757FF2397BB9}
+		{2FCFA3E8-29F8-4E57-ACA4-DDB50FAD05E9} = {C0DEB8C2-7751-4880-91C8-D44990EAE7B4}
+	EndGlobalSection
+EndGlobal
