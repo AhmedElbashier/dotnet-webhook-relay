@@ -16,7 +16,7 @@ relay answers the provider immediately and takes over the job of getting the eve
 | Concern | How it is handled |
 |---|---|
 | WhatsApp authenticity | `X-Hub-Signature-256` = HMAC-SHA256 of the **raw body** with the Meta app secret, constant-time compare. `GET` `hub.challenge` handshake for callback registration |
-| HubSpot authenticity | `X-HubSpot-Signature-v3` = base64 HMAC-SHA256 of `method + URI + body + timestamp`; requests older than 5 min are rejected (replay protection). `PublicBaseUrl` setting for running behind a proxy |
+| HubSpot authenticity | `X-HubSpot-Signature-v3` = base64 HMAC-SHA256 of `method + URI + body + timestamp`; requests older than 5 min are rejected (replay protection). The URI is normalized the way HubSpot signs it (`%3A`, `%2F`, `%40`, … decoded). `PublicBaseUrl` setting for running behind a proxy |
 | Provider retries | Events are unique per `(provider, event key)`: WhatsApp `wamid` (plus status for sent/delivered/read), HubSpot `eventId`. A re-sent webhook returns `200` with `duplicates: n` and creates no new deliveries |
 | Batching | One WhatsApp or HubSpot POST can carry many events; each becomes its own event and delivery |
 | Durability | SQLite outbox (WAL). Events and their deliveries are written in one transaction before the `200` |
@@ -131,8 +131,8 @@ Delivery is **at-least-once**, so targets should de-duplicate on `X-Relay-Event-
 dotnet test
 ```
 
-45 xUnit tests (run on every push by CI): signature verification for both providers (valid, tampered body,
-wrong secret, malformed headers, stale HubSpot timestamp, URI binding), payload parsing (batched messages,
+51 xUnit tests (run on every push by CI): signature verification for both providers (valid, tampered body,
+wrong secret, malformed headers, stale HubSpot timestamp, URI binding, HubSpot URI normalization), payload parsing (batched messages,
 status transitions, unknown payloads), retry classification and backoff bounds, and end-to-end tests through
 `WebApplicationFactory` with a fake clock (`FakeTimeProvider`) and fake target handler: dedupe, routing,
 retry-then-succeed, `Retry-After`, dead-letter + replay, lease recovery, admin auth, health and OpenAPI.

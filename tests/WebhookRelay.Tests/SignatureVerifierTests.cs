@@ -59,6 +59,26 @@ public class SignatureVerifierTests
         Assert.False(SignatureVerifier.VerifyHubSpotV3("POST", "https://relay.example.test/webhooks/hubspot", "[]", "not-a-number", sig, Secrets.HubSpot, Now, TimeSpan.FromMinutes(5)));
     }
 
+    [Theory]
+    [InlineData("https://relay.example.test/webhooks/hubspot", "https://relay.example.test/webhooks/hubspot")]
+    [InlineData("https://relay.example.test/webhooks/hubspot?next=https%3A%2F%2Fapp.example%2Fx", "https://relay.example.test/webhooks/hubspot?next=https://app.example/x")]
+    [InlineData("https://h.test/p?e=a%40b.c&t=%28x%29%2A%2c%3b%21%24%27%3f", "https://h.test/p?e=a@b.c&t=(x)*,;!$'?")]
+    [InlineData("https://h.test/p?q=a%20b%26c%25", "https://h.test/p?q=a%20b%26c%25")] // not in HubSpot's list: untouched
+    [InlineData("https://h.test/p?q=100%", "https://h.test/p?q=100%")]
+    public void HubSpot_uri_normalization_decodes_only_the_documented_characters(string input, string expected) =>
+        Assert.Equal(expected, SignatureVerifier.NormalizeHubSpotUri(input));
+
+    [Fact]
+    public void HubSpot_v3_accepts_signature_computed_over_decoded_query_string()
+    {
+        // HubSpot hashes the decoded form; the request we receive still carries %3A%2F%2F.
+        var ts = Now.ToUnixTimeMilliseconds().ToString();
+        const string body = "[]";
+        var sig = Secrets.HubSpotSignature("POST", "https://relay.example.test/webhooks/hubspot?src=https://crm.example/app", body, ts);
+        Assert.True(SignatureVerifier.VerifyHubSpotV3("POST", "https://relay.example.test/webhooks/hubspot?src=https%3A%2F%2Fcrm.example%2Fapp",
+            body, ts, sig, Secrets.HubSpot, Now, TimeSpan.FromMinutes(5)));
+    }
+
     [Fact]
     public void Outgoing_signature_is_hmac_of_timestamp_dot_body()
     {
